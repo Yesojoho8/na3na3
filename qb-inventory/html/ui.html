@@ -1,0 +1,331 @@
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="css/main.css">
+    <link href="https://cdn.jsdelivr.net/npm/quasar@2.1.0/dist/quasar.prod.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.0/themes/base/jquery-ui.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/quasar@2.1.0/dist/quasar.umd.prod.js" defer></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.js" crossorigin="anonymous"></script>
+</head>
+
+<body style="background:rgba(0,0,0,0);font-family:'Cairo','Rajdhani',sans-serif;">
+
+<div id="qbcore-inventory">
+
+    <!-- hidden legacy refs -->
+    <span id="player-inv-label"  style="display:none"></span>
+    <span id="other-inv-label"   style="display:none"></span>
+    <span id="player-inv-weight" style="display:none"></span>
+    <span id="other-inv-weight"  style="display:none"></span>
+    <span id="pocket-inv-label"  style="display:none"></span>
+    <div  id="progressbar"       style="display:none"><div class="pro"></div></div>
+    <div  id="progressbar-other" style="display:none"><div class="pro1"></div></div>
+    <div  id="item-use"  style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+    <div  id="item-give" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+    <div  id="inv-close" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+    <input id="item-amount" type="number" min="1" max="10000" value="0"
+           style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;">
+<input id="drag-amount-input" type="number" min="0" value="" placeholder="0" tabindex="-1">
+    </div>
+
+    <!-- ROTATE HINT -->
+    <div id="grid-rotate-hint">🔄 Scroll لتدوير الأيتم</div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="inv-container">
+
+        <!-- LEFT: Player inventory -->
+        <div class="ply-inv-container" id="panel-player">
+            <div class="player-inventory-bg">
+                <div class="panel-drag-handle" id="drag-handle-player">
+                    <div class="panel-drag-icon"><span></span><span></span><span></span></div>
+                    <span class="panel-header-title">المخزون</span>
+                    <button class="panel-collapse-btn" id="collapse-player" title="إخفاء">✕</button>
+                </div>
+                <div class="player-inv-subheader">
+                    <span class="player-inv-subheader-title">مخزونك</span>
+                    <span class="player-inv-subheader-weight" id="player-inv-subheader-weight">الوزن: 0/0</span>
+                </div>
+                <div class="player-inv-weight-bar">
+                    <div class="player-inv-weight-fill" id="player-inv-weight-fill"></div>
+                </div>
+                <div class="player-inv-slots-area">
+                    <div class="player-inventory" data-inventory="player"></div>
+                    <div class="player-inventory-first" data-inventory="player"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Other / Stash / Trunk -->
+        <div class="oth-inv-container" id="panel-other" style="display:none;">
+            <div class="other-inventory-bg">
+                <div class="panel-drag-handle" id="drag-handle-other">
+                    <div class="panel-drag-icon"><span></span><span></span><span></span></div>
+                    <span class="panel-header-title" id="other-panel-header-title">الأرض</span>
+                    <button class="panel-collapse-btn" id="collapse-other" title="إخفاء">✕</button>
+                </div>
+                <div class="other-inv-subheader">
+                    <span class="other-inv-subheader-weight" id="other-inv-subheader-weight">الوزن: 0/0</span>
+                </div>
+                <div class="other-inv-weight-bar">
+                    <div class="other-inv-weight-fill" id="other-inv-weight-fill"></div>
+                </div>
+                <div class="other-inv-slots-area">
+                    <div class="other-inventory" data-inventory="other"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /.inv-container -->
+
+    <!-- EQUIP SLOTS PANEL (top-right) -->
+    <div id="equip-slots-panel" style="display:none;">
+
+        <div class="equip-slot-wrap">
+            <div class="equip-slot-label">حقيبة ظهر</div>
+            <div class="equip-slot" data-equip="backpack" id="equip-backpack">
+                <span class="equip-slot-empty-icon"></span>
+            </div>
+        </div>
+
+        <div class="equip-slot-wrap">
+            <div class="equip-slot-label">سلاح أساسي</div>
+            <div class="equip-slot" data-equip="primary" id="equip-primary">
+                <span class="equip-slot-empty-icon"></span>
+            </div>
+        </div>
+
+        <div class="equip-slot-wrap">
+            <div class="equip-slot-label">سلاح جانبي</div>
+            <div class="equip-slot" data-equip="secondary" id="equip-secondary">
+                <span class="equip-slot-empty-icon"></span>
+            </div>
+        </div>
+
+        <div class="equip-slot-wrap">
+            <div class="equip-slot-label">سلاح يدوي</div>
+            <div class="equip-slot" data-equip="melee" id="equip-melee">
+                <span class="equip-slot-empty-icon"></span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HOTBAR -->
+    <div class="ply-hotbar-inventory" data-inventory="hotbar"></div>
+    <div class="ply-iteminfo-container" style="display:none!important;"></div>
+
+    <!-- Quasar dialogs -->
+    <div id="inventory-menus" style="min-height:100vh;">
+        <div class="row"></div>
+        <q-dialog v-model="options">
+            <q-card>
+                <q-card-section><div class="text-h6">الإعدادات</div></q-card-section>
+                <q-card-section class="q-pt-none">
+                    <q-item borderless dark tag="label" v-ripple>
+                        <q-item-section avatar>
+                            <q-checkbox dark v-on:click="select($event)" v-model="showblur" color="checkbox"></q-checkbox>
+                        </q-item-section>
+                        <q-item-section>
+                            <q-item-label class="text-check">تأثير الضبابية</q-item-label>
+                            <q-item-label caption>تعطيلها يزيل تأثير الضبابية من الخلفية.</q-item-label>
+                        </q-item-section>
+                    </q-item>
+                </q-card-section>
+                <q-card-actions style="margin-bottom:2vh;margin-right:2vh;" align="right">
+                    <q-btn color="button" text-color="white" label="إغلاق" v-close-popup></q-btn>
+                </q-card-actions>
+            </q-card>
+        </q-dialog>
+    </div>
+
+    <div class="inv-background"></div>
+</div><!-- /#qbcore-inventory -->
+
+<!-- CONTEXT MENU -->
+<div id="inv-context-menu">
+    <div class="ctx-item-name" id="ctx-item-name">Item</div>
+    <div class="ctx-btn" id="ctx-use">
+        <div class="ctx-btn-left"><i class="fas fa-hand-pointer"></i> استخدام</div>
+    </div>
+    <div class="ctx-btn" id="ctx-give">
+        <div class="ctx-btn-left"><i class="fas fa-share"></i> إعطاء</div>
+    </div>
+    <div class="ctx-btn" id="ctx-info">
+        <div class="ctx-btn-left"><i class="fas fa-circle-info"></i> معلومات</div>
+    </div>
+</div>
+
+<!-- ITEM INFO POPUP -->
+<div id="ctx-info-popup" style="display:none;position:fixed;z-index:99998;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(11,14,20,.97);border:1px solid rgba(9,120,176,.5);border-radius:6px;padding:18px 22px;min-width:240px;max-width:300px;font-family:'Cairo','Roboto',sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.8);">
+    <div id="ctx-info-title"  style="font-size:14px;font-weight:700;color:#d0dde6;text-transform:capitalize;margin-bottom:8px;border-bottom:1px solid rgba(60,75,95,.5);padding-bottom:6px;"></div>
+    <div id="ctx-info-desc"   style="font-size:12px;color:#7a90a0;margin-bottom:8px;line-height:1.5;"></div>
+    <div id="ctx-info-stats"  style="font-size:11px;color:#8a9eae;display:flex;flex-direction:column;gap:4px;"></div>
+</div>
+
+<!-- WEAPON ATTACHMENTS -->
+<div class="weapon-attachments-container">
+    <div class="weapon-attachments-container-title">Pistol | <span style="font-size:13px">9mm</span></div>
+    <div class="weapon-attachments-container-description">Description...</div>
+    <div class="weapon-attachments-container-details">
+        <span style="font-weight:700">Serial Number</span><br>—<br><br>
+        <span style="font-weight:700">Durability</span>
+        <div class="weapon-attachments-container-detail-durability">
+            <div class="weapon-attachments-container-detail-durability-total"></div>
+        </div>
+    </div>
+    <img src="./attachment_images/weapon_pistol.png" class="weapon-attachments-container-image">
+    <div class="weapon-attachments-title"><span style="font-weight:700">الإضافات</span></div>
+    <div class="weapon-attachments"></div>
+    <div class="weapon-attachments-remove"><i class="fas fa-trash"></i></div>
+    <div class="weapon-attachments-back"><p>رجوع</p></div>
+</div>
+
+<!-- DRAG GHOST -->
+<div id="grid-drag-ghost"></div>
+
+<div class="notif-container" id="notif-container"></div>
+<div class="itemboxes-container"></div>
+<div class="itembox-container template"></div>
+<div class="requiredItem-container"></div>
+<div class="z-hotbar-inventory"></div>
+
+<script src="js/app.js" defer></script>
+
+<script defer>
+/* ══ WEIGHT SYNC ══ */
+(function(){
+    function fmt(g){return (g/1000).toFixed(2);}
+    var _t=null;
+    function startSync(){
+        if(_t)return;
+        _t=setInterval(function(){
+            if(typeof totalWeight!=='undefined'&&typeof playerMaxWeight!=='undefined'){
+                var el=document.getElementById('player-inv-subheader-weight');
+                var fill=document.getElementById('player-inv-weight-fill');
+                if(el)el.textContent='الوزن: '+fmt(totalWeight)+'/'+fmt(playerMaxWeight);
+                if(fill&&playerMaxWeight>0)fill.style.width=Math.min(100,(totalWeight/playerMaxWeight)*100).toFixed(1)+'%';
+            }
+            if(typeof totalWeightOther!=='undefined'&&typeof otherMaxWeight!=='undefined'){
+                var el2=document.getElementById('other-inv-subheader-weight');
+                var fill2=document.getElementById('other-inv-weight-fill');
+                if(el2)el2.textContent='الوزن: '+fmt(totalWeightOther)+'/'+fmt(otherMaxWeight);
+                if(fill2&&otherMaxWeight>0)fill2.style.width=Math.min(100,(totalWeightOther/otherMaxWeight)*100).toFixed(1)+'%';
+            }
+        },300);
+    }
+    startSync();
+})();
+
+/* ══ PANEL DRAG + POSITIONS ══ */
+(function(){
+    var POS_KEY='qb_inv_panel_pos_v3';
+    function loadPositions(){try{var s=localStorage.getItem(POS_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+    function savePositions(){
+        var lp=document.getElementById('panel-player'),op=document.getElementById('panel-other');
+        if(!lp||!op)return;
+        try{localStorage.setItem(POS_KEY,JSON.stringify({player:{left:lp.style.left,top:lp.style.top},other:{left:op.style.left,top:op.style.top}}));}catch(e){}
+    }
+    function defaultPositions(lp,op){
+        var lpw=lp.offsetWidth||640,lph=lp.offsetHeight||640;
+        var cx=window.innerWidth/2,cy=window.innerHeight/2;
+        lp.style.transform='none';op.style.transform='none';
+        lp.style.left=Math.max(0,Math.round(cx-lpw-18))+'px';
+        lp.style.top=Math.max(0,Math.round(cy-lph/2))+'px';
+        op.style.left=Math.max(0,Math.round(cx+18))+'px';
+        op.style.top=lp.style.top;
+    }
+    function applyPositions(lp,op){
+        var saved=loadPositions();
+        if(saved&&saved.player&&saved.other){
+            lp.style.transform='none';op.style.transform='none';
+            lp.style.left=saved.player.left;lp.style.top=saved.player.top;
+            op.style.left=saved.other.left;op.style.top=saved.other.top;
+        } else defaultPositions(lp,op);
+    }
+    function makeDraggable(panelId,handleId){
+        var panel=document.getElementById(panelId),handle=document.getElementById(handleId);
+        if(!panel||!handle)return;
+        var startX,startY,baseLeft,baseTop,isDragging=false,rafId=null,pendingX=0,pendingY=0;
+        handle.addEventListener('mousedown',function(e){
+            if(e.button!==0)return;
+            e.preventDefault();e.stopPropagation();
+            isDragging=true;startX=e.clientX;startY=e.clientY;
+            var r=panel.getBoundingClientRect();baseLeft=r.left;baseTop=r.top;
+            panel.style.left=baseLeft+'px';panel.style.top=baseTop+'px';
+            panel.style.transform='none';panel.style.zIndex='1020';handle.style.cursor='grabbing';
+        });
+        document.addEventListener('mousemove',function(e){
+            if(!isDragging)return;pendingX=e.clientX-startX;pendingY=e.clientY-startY;
+            if(rafId)return;
+            rafId=requestAnimationFrame(function(){
+                rafId=null;if(!isDragging)return;
+                panel.style.left=Math.max(0,Math.min(window.innerWidth-panel.offsetWidth,baseLeft+pendingX))+'px';
+                panel.style.top=Math.max(0,Math.min(window.innerHeight-panel.offsetHeight,baseTop+pendingY))+'px';
+            });
+        });
+        document.addEventListener('mouseup',function(){
+            if(!isDragging)return;isDragging=false;
+            if(rafId){cancelAnimationFrame(rafId);rafId=null;}
+            panel.style.zIndex='1010';handle.style.cursor='grab';savePositions();
+        });
+    }
+    function init(){
+        makeDraggable('panel-player','drag-handle-player');
+        makeDraggable('panel-other','drag-handle-other');
+        var lp=document.getElementById('panel-player'),op=document.getElementById('panel-other');
+        if(lp&&op)applyPositions(lp,op);
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+    else setTimeout(init,0);
+    var _invEl=document.getElementById('qbcore-inventory');
+    if(_invEl){
+        new MutationObserver(function(muts){
+            muts.forEach(function(m){
+                if(m.attributeName==='style'&&_invEl.style.display!=='none'){
+                    var lp=document.getElementById('panel-player'),op=document.getElementById('panel-other');
+                    if(lp&&op)setTimeout(function(){applyPositions(lp,op);},30);
+                }
+            });
+        }).observe(_invEl,{attributes:true,attributeFilter:['style']});
+    }
+    window.addEventListener('message',function(e){
+        if(e.data&&e.data.action==='resetPanelPositions'){
+            var lp=document.getElementById('panel-player'),op=document.getElementById('panel-other');
+            if(lp&&op){try{localStorage.removeItem(POS_KEY);}catch(x){}defaultPositions(lp,op);}
+        }
+    });
+})();
+
+
+
+/* ══ PANEL COLLAPSE ══ */
+(function(){
+    function setupCollapse(btnId,containerId){
+        var btn=document.getElementById(btnId),container=document.getElementById(containerId);
+        if(!btn||!container)return;
+        var collapsed=false;
+        btn.addEventListener('click',function(e){
+            e.stopPropagation();collapsed=!collapsed;
+            container.classList.toggle('panel-collapsed',collapsed);
+            btn.textContent=collapsed?'↩':'✕';btn.classList.toggle('is-expanded',collapsed);
+        });
+    }
+    setupCollapse('collapse-player','panel-player');
+    setupCollapse('collapse-other','panel-other');
+    window.addEventListener('message',function(e){
+        if(e.data&&e.data.action==='close'){
+            ['panel-player','panel-other'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('panel-collapsed');});
+            ['collapse-player','collapse-other'].forEach(function(id){var b=document.getElementById(id);if(b){b.textContent='✕';b.classList.remove('is-expanded');}});
+        }
+    });
+})();
+</script>
+
+</body>
+</html>
